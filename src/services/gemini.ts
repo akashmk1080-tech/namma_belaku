@@ -1,5 +1,56 @@
 import { GoogleGenAI } from '@google/genai';
 
+export interface CivicAssistantReply {
+  authority: 'BBMP' | 'BESCOM / KEB' | 'BBMP / BESCOM';
+  severity: 'Low' | 'Medium' | 'High' | 'Critical';
+  advice: string;
+}
+
+export async function askCivicAssistant(question: string): Promise<CivicAssistantReply> {
+  const q = question.trim();
+  const lower = q.toLowerCase();
+
+  const fallback = (): CivicAssistantReply => {
+    if (lower.includes('spark') || lower.includes('fire') || lower.includes('wire') || lower.includes('transformer') || lower.includes('shock')) {
+      return {
+        authority: 'BESCOM / KEB',
+        severity: 'Critical',
+        advice: 'Keep at least 15 ft away, avoid standing water, and call BESCOM 1912 immediately. Report under "Sparking Wire" or "Transformer Hazard".',
+      };
+    }
+    if (lower.includes('pole') || lower.includes('broken') || lower.includes('tilt')) {
+      return {
+        authority: 'BBMP',
+        severity: 'High',
+        advice: 'Report under "Broken Pole" with a clear photo and GPS pin so BBMP electrical crew can barricade and replace it.',
+      };
+    }
+    return {
+      authority: 'BBMP',
+      severity: 'Medium',
+      advice: 'Report under "Streetlight Off" or "Dim Light" with pole number/location so the ward electrical team can schedule maintenance.',
+    };
+  };
+
+  if (!q) return fallback();
+
+  try {
+    const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+    const prompt = `You are Namma Belaku AI, a Bengaluru civic electrical & streetlight triage assistant.
+User issue: "${q}"
+Respond ONLY with valid JSON: {"authority":"BBMP"|"BESCOM / KEB"|"BBMP / BESCOM","severity":"Low"|"Medium"|"High"|"Critical","advice":"concise 1-2 sentence safety & reporting guidance"}.`;
+    const res = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+    const text = (res.text || '').replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(text);
+    if (parsed?.authority && parsed?.severity && parsed?.advice) {
+      return parsed as CivicAssistantReply;
+    }
+    return fallback();
+  } catch {
+    return fallback();
+  }
+}
+
 export interface AIAnalysisResult {
   isValidCivicIssue: boolean;
   rejectionReason?: string;

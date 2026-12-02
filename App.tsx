@@ -407,19 +407,21 @@ function AppContent() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      {currentProfile.role === 'PUBLIC' ? (
-        <CitizenDashboard
-          user={currentProfile}
-          onSignOut={handleSignOut}
-          clerkToken={clerkToken}
-        />
-      ) : (
-        <OfficerDashboard
-          user={currentProfile}
-          onSignOut={handleSignOut}
-          clerkToken={clerkToken}
-        />
-      )}
+      <View style={styles.desktopShell}>
+        {currentProfile.role === 'PUBLIC' ? (
+          <CitizenDashboard
+            user={currentProfile}
+            onSignOut={handleSignOut}
+            clerkToken={clerkToken}
+          />
+        ) : (
+          <OfficerDashboard
+            user={currentProfile}
+            onSignOut={handleSignOut}
+            clerkToken={clerkToken}
+          />
+        )}
+      </View>
       <UpdateModal
         visible={showUpdateModal}
         release={updateRelease}
@@ -445,6 +447,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.slate50,
+  },
+  desktopShell: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
   },
   loadingCenter: {
     justifyContent: 'center',

@@ -35,7 +35,7 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
   ];
 
   // Safely padding bottom for devices with physical nav buttons or gesture bars
-  const bottomPadding = insets.bottom > 0 ? Math.min(insets.bottom, 14) : 6;
+  const bottomPadding = Math.max(insets.bottom, 10);
 
   return (
     <View style={[styles.tabBarWrapper, { paddingBottom: bottomPadding }]}>
@@ -132,6 +132,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
     height: 62,
     borderRadius: 24,
     borderWidth: 1.2,

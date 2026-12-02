@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   Platform,
   KeyboardAvoidingView,
+  useWindowDimensions,
 } from 'react-native';
 import { showAlert } from '../utils/alert';
 import { useResponsive } from '../utils/responsive';
@@ -113,6 +114,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
   clerkToken,
 }) => {
   const { isDark, colors } = useTheme();
+  const { width: windowWidth } = useWindowDimensions();
+  const isWide = windowWidth >= 900;
   const { isDesktop } = useResponsive();
   // Four tabs in floating glassmorphism navigation: Home (Report Defect), Track, Services, Account
   const [activeTab, setActiveTab] = useState<MainTabType>('HOME');
@@ -558,6 +561,9 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
       ) : activeTab === 'TRACK' ? (
         /* TAB: Track Reports Reported Strictly By This User */
         <FlatList
+          key={isWide ? 'track-grid-2' : 'track-grid-1'}
+          numColumns={isWide ? 2 : 1}
+          columnWrapperStyle={isWide ? { gap: 16 } : undefined}
           key={isDesktop ? 'citizen-track-2col' : 'citizen-track-1col'}
           numColumns={isDesktop ? 2 : 1}
           columnWrapperStyle={isDesktop ? { gap: 16, paddingHorizontal: 16 } : undefined}

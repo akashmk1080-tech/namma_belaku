@@ -69,6 +69,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   const [verificationCode, setVerificationCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
 
   // Cinematic "Opening from Shade" animation when splash screen transitions
   const shadeAnim = useRef(new Animated.Value(0)).current;
@@ -726,6 +727,9 @@ const styles = StyleSheet.create({
     paddingTop: 24,
     paddingBottom: 180,
     flexGrow: 1,
+    width: '100%',
+    maxWidth: 500,
+    alignSelf: 'center',
   },
   brandHero: {
     alignItems: 'center',

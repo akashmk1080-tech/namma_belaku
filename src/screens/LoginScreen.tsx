@@ -64,6 +64,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [otpStrategy, setOtpStrategy] = useState<'email_code' | 'phone_code'>('email_code');
   const [otpCode, setOtpCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
+
+  const notify = (title: string, message: string, type: 'error' | 'success' = 'error') => {
+    setStatusBanner({ type, text: `${title}: ${message}` });
+    if (Platform.OS !== 'web') {
+      Alert.alert(title, message);
+    }
+  };
 
   // Cinematic "Opening from Shade" animation when splash screen transitions
   const shadeAnim = useRef(new Animated.Value(0)).current;
@@ -108,7 +116,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     if (!isLoaded) return;
     const cleanId = identifier.trim();
     if (!cleanId) {
-      Alert.alert('Missing Input', 'Please enter your registered email address or phone number.');
+      notify('Missing Input', 'Please enter your registered email address or phone number.');
       return;
     }
 
@@ -253,7 +261,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
       if (dbUser && dbUser.password) {
         if (dbUser.password !== cleanPwd) {
-          Alert.alert('Incorrect Password', 'The password you entered does not match our records. Please check and retry.');
+          notify('Incorrect Password', 'The password you entered does not match our records. Please check and retry.');
           setLoading(false);
           return;
         }
@@ -312,7 +320,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     } catch (err: any) {
       console.warn('Sign In error:', err);
       const msg = err.errors?.[0]?.message || 'Sign in failed. Please verify your credentials.';
-      Alert.alert('Sign In Failed', msg);
+      notify('Sign In Failed', msg);
     } finally {
       setLoading(false);
     }
@@ -523,6 +531,32 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </View>
 
             {/* Form */}
+            {statusBanner && (
+              <View
+                style={{
+                  padding: 10,
+                  borderRadius: 10,
+                  marginBottom: 12,
+                  backgroundColor:
+                    statusBanner.type === 'error'
+                      ? 'rgba(225, 29, 72, 0.16)'
+                      : 'rgba(16, 185, 129, 0.16)',
+                  borderWidth: 1,
+                  borderColor:
+                    statusBanner.type === 'error' ? Colors.rose600 : Colors.emerald600,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: '600',
+                    color: statusBanner.type === 'error' ? '#FDA4AF' : '#6EE7B7',
+                  }}
+                >
+                  {statusBanner.text}
+                </Text>
+              </View>
+            )}
             <View style={styles.form}>
               <View style={styles.inputWrap}>
                 <Mail size={18} color={isDark ? Colors.amber400 : Colors.slate400} style={styles.inputIcon} />
@@ -768,6 +802,9 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
     borderRadius: 24,
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
     padding: 22,
     borderWidth: 1.5,
     borderColor: Colors.slate200,

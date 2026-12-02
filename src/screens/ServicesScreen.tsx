@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  TextInput,
+  ActivityIndicator,
   Linking,
   Alert,
 } from 'react-native';
@@ -22,6 +24,24 @@ import {
 } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeContext';
 import { Colors } from '../theme/colors';
+import { askCivicAssistant, CivicAssistantReply } from '../services/gemini';
+
+export const ServicesScreen: React.FC = () => {
+  const { isDark, colors } = useTheme();
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiReply, setAiReply] = useState<CivicAssistantReply | null>(null);
+
+  const handleAskAi = async () => {
+    if (!aiQuery.trim()) return;
+    setAiLoading(true);
+    try {
+      const res = await askCivicAssistant(aiQuery);
+      setAiReply(res);
+    } finally {
+      setAiLoading(false);
+    }
+  };
 import { useResponsive } from '../utils/responsive';
 import { showAlert } from '../utils/alert';
 
@@ -129,6 +149,77 @@ export const ServicesScreen: React.FC = () => {
       ]}
       showsVerticalScrollIndicator={false}
     >
+      {/* Ask Belaku AI Quick Triage */}
+      <View
+        style={{
+          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.85)' : Colors.white,
+          borderColor: isDark ? 'rgba(245, 158, 11, 0.35)' : Colors.slate200,
+          borderWidth: 1,
+          borderRadius: 18,
+          padding: 16,
+          marginBottom: 16,
+        }}
+      >
+        <Text style={{ fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: 4 }}>
+          Ask Belaku AI (Quick Triage)
+        </Text>
+        <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 10 }}>
+          Describe an electrical or streetlight issue to get instant authority, severity, and safety advice.
+        </Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TextInput
+            value={aiQuery}
+            onChangeText={setAiQuery}
+            placeholder="e.g. sparking wire near bus stop"
+            placeholderTextColor={Colors.slate400}
+            style={{
+              flex: 1,
+              backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : Colors.slate50,
+              color: colors.text,
+              borderRadius: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              borderWidth: 1,
+              borderColor: isDark ? 'rgba(71, 85, 105, 0.6)' : Colors.slate200,
+            }}
+          />
+          <TouchableOpacity
+            onPress={handleAskAi}
+            disabled={aiLoading}
+            style={{
+              backgroundColor: Colors.amber500,
+              borderRadius: 10,
+              paddingHorizontal: 16,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            {aiLoading ? (
+              <ActivityIndicator size="small" color="#FFF" />
+            ) : (
+              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>Ask AI</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+        {aiReply && (
+          <View
+            style={{
+              marginTop: 12,
+              padding: 12,
+              borderRadius: 10,
+              backgroundColor: isDark ? 'rgba(245, 158, 11, 0.12)' : Colors.amber50,
+            }}
+          >
+            <Text style={{ fontSize: 12, fontWeight: '800', color: Colors.amber500, marginBottom: 4 }}>
+              Authority: {aiReply.authority} • Severity: {aiReply.severity}
+            </Text>
+            <Text style={{ fontSize: 13, color: colors.text, lineHeight: 18 }}>
+              {aiReply.advice}
+            </Text>
+          </View>
+        )}
+      </View>
+
       {/* Header Banner */}
       <View style={styles.heroBanner}>
         <View style={styles.heroBadge}>
@@ -284,7 +375,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     padding: 16,
-    paddingBottom: 24,
+    paddingBottom: 110,
   },
   heroBanner: {
     marginBottom: 18,
