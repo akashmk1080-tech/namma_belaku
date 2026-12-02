@@ -44,7 +44,7 @@ function AppContent() {
 
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [splashVisible, setSplashVisible] = useState(true);
-  const [authView, setAuthView] = useState<'LOGIN' | 'SIGNUP'>('LOGIN');
+  const [authView, setAuthView] = useState<'LOGIN' | 'SIGNUP'>('SIGNUP');
   const [selectedRoleOverride, setSelectedRoleOverride] = useState<UserRole | null>(null);
   const [supabaseRole, setSupabaseRole] = useState<UserRole | null>(null);
   const [databaseUserProfile, setDatabaseUserProfile] = useState<ActiveProfile | null>(null);
