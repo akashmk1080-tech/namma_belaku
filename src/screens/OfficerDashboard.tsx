@@ -7,11 +7,14 @@ import {
   TouchableOpacity,
   RefreshControl,
   ScrollView,
-  Alert,
   Linking,
   Platform,
   Image,
 } from 'react-native';
+import { showAlert } from '../utils/alert';
+import { useResponsive } from '../utils/responsive';
+
+const Alert = { alert: showAlert };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../theme/colors';
 import {
@@ -87,6 +90,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
   }, []);
 
   const { isDark, colors } = useTheme();
+  const { isDesktop } = useResponsive();
   const [activeTab, setActiveTab] = useState<MainTabType>('HOME');
 
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -282,6 +286,9 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
         <AccountScreen user={user} onSignOut={onSignOut} />
       ) : (
         <FlatList
+          key={isDesktop ? 'officer-2col' : 'officer-1col'}
+          numColumns={isDesktop ? 2 : 1}
+          columnWrapperStyle={isDesktop ? { gap: 16, paddingHorizontal: 16 } : undefined}
           data={
             activeTab === 'TRACK'
               ? filteredIssues.filter(
@@ -441,6 +448,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
             <View
               style={[
                 styles.ticketCard,
+                isDesktop && { flex: 1, marginHorizontal: 0 },
                 isEscalated && styles.ticketCardEscalated,
                 item.status === 'Restored' && styles.ticketCardRestored,
               ]}
@@ -645,7 +653,10 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
             </View>
           );
         }}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          { width: '100%', maxWidth: 1240, alignSelf: 'center' },
+        ]}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <ShieldAlert size={44} color={Colors.slate400} />

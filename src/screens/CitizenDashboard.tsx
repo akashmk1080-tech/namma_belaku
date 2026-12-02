@@ -10,10 +10,13 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
-  Alert,
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import { showAlert } from '../utils/alert';
+import { useResponsive } from '../utils/responsive';
+
+const Alert = { alert: showAlert };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../theme/colors';
 import { Issue, fetchIssues, createIssue, updateIssueStatus, UserRole } from '../services/issuesService';
@@ -110,6 +113,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
   clerkToken,
 }) => {
   const { isDark, colors } = useTheme();
+  const { isDesktop } = useResponsive();
   // Four tabs in floating glassmorphism navigation: Home (Report Defect), Track, Services, Account
   const [activeTab, setActiveTab] = useState<MainTabType>('HOME');
 
@@ -554,6 +558,9 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
       ) : activeTab === 'TRACK' ? (
         /* TAB: Track Reports Reported Strictly By This User */
         <FlatList
+          key={isDesktop ? 'citizen-track-2col' : 'citizen-track-1col'}
+          numColumns={isDesktop ? 2 : 1}
+          columnWrapperStyle={isDesktop ? { gap: 16, paddingHorizontal: 16 } : undefined}
           data={filteredIssues}
           keyExtractor={(item) => item.id}
           refreshControl={
@@ -632,16 +639,18 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
             </View>
           }
           renderItem={({ item }) => (
-            <IssueCard
-              issue={item}
-              showCitizenActions={true}
-              onAccept={() => handleCitizenAccept(item.id)}
-              onReopen={() => handleCitizenReopen(item.id)}
-              onPress={() => {
-                setSelectedIssue(item);
-                setDetailModalVisible(true);
-              }}
-            />
+            <View style={isDesktop ? { flex: 1 } : undefined}>
+              <IssueCard
+                issue={item}
+                showCitizenActions={true}
+                onAccept={() => handleCitizenAccept(item.id)}
+                onReopen={() => handleCitizenReopen(item.id)}
+                onPress={() => {
+                  setSelectedIssue(item);
+                  setDetailModalVisible(true);
+                }}
+              />
+            </View>
           )}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
@@ -667,7 +676,10 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
               )}
             </View>
           }
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            { width: '100%', maxWidth: 1200, alignSelf: 'center' },
+          ]}
         />
       ) : (
         /* TAB A: Camera Capture + GPS + Gemini AI Defect Analysis */
@@ -678,7 +690,10 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
         >
           <ScrollView
             style={styles.reportFormScroll}
-            contentContainerStyle={styles.reportFormContent}
+            contentContainerStyle={[
+              styles.reportFormContent,
+              { width: '100%', maxWidth: 820, alignSelf: 'center' },
+            ]}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={true}
             showsVerticalScrollIndicator={false}

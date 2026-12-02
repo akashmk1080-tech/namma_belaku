@@ -6,7 +6,6 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -20,6 +19,9 @@ import { Colors } from '../theme/colors';
 import { UserRole } from '../services/issuesService';
 import { supabase, createClerkSupabaseClient } from '../lib/supabaseClient';
 import { saveUserSession } from '../services/sessionService';
+import { showAlert } from '../utils/alert';
+
+const Alert = { alert: showAlert };
 import { getCurrentUserLocation } from '../services/location';
 import { validatePassword } from '../utils/validation';
 import { useTheme } from '../theme/ThemeContext';
@@ -271,7 +273,10 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
           style={styles.container}
         >
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { width: '100%', maxWidth: 480, alignSelf: 'center' },
+            ]}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={true}
             showsVerticalScrollIndicator={false}

@@ -9,6 +9,7 @@ import {
   Easing,
   Alert,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -101,12 +102,12 @@ export const AppSplashScreen: React.FC<AppSplashScreenProps> = ({ onFinish }) =>
             setHasUpdateAvailable(false);
             setUpdateRelease(null);
 
-            // Automatically transition into the app after 1.8s
+            // Automatically transition into the app (faster on web browsers)
             autoEnterTimerRef.current = setTimeout(() => {
               if (isMounted && !isDismissing && !isUpdating) {
                 handleDismiss();
               }
-            }, 1800);
+            }, Platform.OS === 'web' ? 950 : 1800);
           }
         }
       } catch (err) {
@@ -385,7 +386,9 @@ export const AppSplashScreen: React.FC<AppSplashScreenProps> = ({ onFinish }) =>
             >
               <View style={styles.bottomVersionPill}>
                 <Text style={styles.bottomVersionText}>
-                  v{installedVersion} (Build {installedVersionCode})
+                  {Platform.OS === 'web'
+                    ? `Web Portal • v${installedVersion}`
+                    : `v${installedVersion} (Build ${installedVersionCode})`}
                 </Text>
               </View>
               <Text style={styles.bottomGovText}>
@@ -408,6 +411,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 16,
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
   },
   topHeader: {
     flexDirection: 'row',

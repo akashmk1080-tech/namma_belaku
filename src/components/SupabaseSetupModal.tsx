@@ -6,8 +6,10 @@ import {
   Modal,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
+import { showAlert } from '../utils/alert';
+
+const Alert = { alert: showAlert };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../theme/colors';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../services/supabase';

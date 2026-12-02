@@ -40,7 +40,14 @@
       "versionCode": 4
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "name": "Namma Belaku — Bengaluru Smart Streetlight & Power Portal",
+      "shortName": "Namma Belaku",
+      "description": "Report streetlight defects, sparking wires, and power hazards across Bengaluru with Gemini AI verification and live GPS.",
+      "themeColor": "#060B17",
+      "backgroundColor": "#060B17"
     },
     "plugins": [
       "expo-secure-store",

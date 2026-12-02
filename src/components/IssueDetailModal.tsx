@@ -7,10 +7,12 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  Alert,
   Linking,
   Platform,
 } from 'react-native';
+import { showAlert } from '../utils/alert';
+
+const Alert = { alert: showAlert };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../theme/colors';
 import {
@@ -131,7 +133,10 @@ export const IssueDetailModal: React.FC<IssueDetailModalProps> = ({
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[styles.container, { width: '100%', maxWidth: 760, alignSelf: 'center' }]}
+        edges={['top', 'bottom']}
+      >
         {/* Top Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>

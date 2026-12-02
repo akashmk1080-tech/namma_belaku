@@ -24,6 +24,8 @@ import {
 import { useTheme } from '../theme/ThemeContext';
 import { Colors } from '../theme/colors';
 import { UserRole } from '../services/issuesService';
+import { CURRENT_APP_VERSION } from '../services/updateService';
+import { showAlert } from '../utils/alert';
 
 interface AccountScreenProps {
   user: {
@@ -43,7 +45,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
   const { isDark, toggleTheme, colors } = useTheme();
 
   const handleConfirmSignOut = () => {
-    Alert.alert(
+    showAlert(
       'Sign Out of Namma Belaku',
       'Are you sure you want to sign out? You will need to log in again to report defects or track work orders.',
       [
@@ -102,7 +104,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={styles.contentContainer}
+      contentContainerStyle={[
+        styles.contentContainer,
+        { width: '100%', maxWidth: 720, alignSelf: 'center' },
+      ]}
       showsVerticalScrollIndicator={false}
     >
       {/* Profile Header Card */}
@@ -304,7 +309,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
       <View style={styles.footerBrand}>
         <Flame size={14} color={Colors.neonAmber} />
         <Text style={[styles.footerText, { color: colors.textMuted }]}>
-          Namma Belaku v1.0.0 — Bruhat Bengaluru Mahanagara Palike & BESCOM
+          Namma Belaku v{CURRENT_APP_VERSION} — Bruhat Bengaluru Mahanagara Palike & BESCOM
         </Text>
       </View>
     </ScrollView>

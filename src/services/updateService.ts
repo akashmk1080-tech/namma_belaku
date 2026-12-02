@@ -45,6 +45,16 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
     ? parseInt(Application.nativeBuildVersion, 10) || CURRENT_VERSION_CODE
     : CURRENT_VERSION_CODE;
 
+  // Web browsers always load the latest hosted bundle directly from the domain
+  if (Platform.OS === 'web') {
+    return {
+      updateAvailable: false,
+      currentVersion,
+      currentVersionCode,
+      release: null,
+    };
+  }
+
   try {
     const { data, error } = await supabase
       .from('app_releases')

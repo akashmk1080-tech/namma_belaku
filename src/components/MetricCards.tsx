@@ -1,5 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Linking, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import { showAlert } from '../utils/alert';
+
+const Alert = { alert: showAlert };
 import { Colors } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
 import { Lightbulb, Clock, CheckCircle2, PhoneCall, AlertTriangle } from 'lucide-react-native';

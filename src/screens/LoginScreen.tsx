@@ -6,7 +6,6 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -22,6 +21,9 @@ import { ThemeToggleBtn } from '../components/ThemeToggleBtn';
 import { UserRole } from '../services/issuesService';
 import { supabase } from '../lib/supabaseClient';
 import { saveUserSession } from '../services/sessionService';
+import { showAlert } from '../utils/alert';
+
+const Alert = { alert: showAlert };
 import {
   Flame,
   Lock,
@@ -336,7 +338,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           style={styles.container}
         >
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { width: '100%', maxWidth: 480, alignSelf: 'center' },
+            ]}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets={true}
             showsVerticalScrollIndicator={false}

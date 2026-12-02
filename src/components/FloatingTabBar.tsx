@@ -43,6 +43,9 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
         style={[
           styles.glassContainer,
           {
+            width: '100%',
+            maxWidth: 540,
+            alignSelf: 'center',
             backgroundColor: isDark
               ? 'rgba(15, 23, 42, 0.94)'
               : 'rgba(255, 255, 255, 0.96)',
