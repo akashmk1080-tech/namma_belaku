@@ -23,11 +23,18 @@ import {
   CheckCircle2,
 } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Colors } from '../theme/colors';
 import { askCivicAssistant, CivicAssistantReply } from '../services/gemini';
+import { useResponsive } from '../utils/responsive';
+import { showAlert } from '../utils/alert';
+
+const WebSafeAlert = { alert: showAlert };
 
 export const ServicesScreen: React.FC = () => {
   const { isDark, colors } = useTheme();
+  const { t } = useLanguage();
+  const { isTablet, isDesktop } = useResponsive();
   const [aiQuery, setAiQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiReply, setAiReply] = useState<CivicAssistantReply | null>(null);
@@ -42,23 +49,15 @@ export const ServicesScreen: React.FC = () => {
       setAiLoading(false);
     }
   };
-import { useResponsive } from '../utils/responsive';
-import { showAlert } from '../utils/alert';
-
-const WebSafeAlert = { alert: showAlert };
-
-export const ServicesScreen: React.FC = () => {
-  const { isDark, colors } = useTheme();
-  const { isTablet, isDesktop } = useResponsive();
 
   const handleCall1912 = () => {
     WebSafeAlert.alert(
-      'BESCOM 24x7 Emergency Line',
-      'Call 1912 immediately for fallen live electrical wires, transformer sparks, or severe electrical safety hazards?',
+      t('emergencyDialogTitle'),
+      t('emergencyDialogBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Call 1912',
+          text: t('emergencyCallBtn'),
           style: 'destructive',
           onPress: () => Linking.openURL('tel:1912'),
         },
@@ -68,12 +67,12 @@ export const ServicesScreen: React.FC = () => {
 
   const handleCallBBMPHelpline = () => {
     WebSafeAlert.alert(
-      'BBMP Control Room Helpline',
-      'Call BBMP Central Control Room (080-22660000) for general civic infrastructure and streetlight grievances?',
+      t('servicesBbmpTitle'),
+      t('servicesBbmpSub'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Call BBMP',
+          text: t('emergencyCallNow'),
           onPress: () => Linking.openURL('tel:08022660000'),
         },
       ]
@@ -83,58 +82,58 @@ export const ServicesScreen: React.FC = () => {
   const services = [
     {
       id: 'bescom-1912',
-      title: 'BESCOM 24x7 Electrical Emergency',
-      desc: 'Immediate dispatch for snapped high-voltage cables, exploding transformers, and electrical fire hazards.',
-      sla: 'Response < 30 mins',
+      title: t('svcBescomTitle'),
+      desc: t('svcBescomDesc'),
+      sla: t('svcBescomSla'),
       icon: PhoneCall,
       iconColor: Colors.rose500,
-      badge: 'URGENT 24x7',
+      badge: t('svcBescomBadge'),
       badgeColor: 'rgba(244, 63, 94, 0.18)',
       badgeTextColor: Colors.rose500,
       action: handleCall1912,
-      actionText: 'Call 1912 Now',
+      actionText: t('svcBescomAction'),
     },
     {
       id: 'streetlight-repair',
-      title: 'Streetlight Luminaire & LED Repair',
-      desc: 'BBMP electrical gang inspection for burnt bulbs, flickering luminaires, and damaged brackets.',
-      sla: 'Resolution: 24 - 48 Hours',
+      title: t('svcStreetlightTitle'),
+      desc: t('svcStreetlightDesc'),
+      sla: t('svcStreetlightSla'),
       icon: Lightbulb,
       iconColor: Colors.neonAmber,
-      badge: 'BBMP ELECTRICAL',
+      badge: t('svcStreetlightBadge'),
       badgeColor: 'rgba(245, 158, 11, 0.16)',
       badgeTextColor: Colors.neonAmber,
     },
     {
       id: 'spark-wire',
-      title: 'Overhead High-Tension Wire Hazard',
-      desc: 'Lineman team dispatch for sparking conductors, low-hanging cables, and tree entanglement.',
-      sla: 'Priority SLA: 4 Hours',
+      title: t('svcSparkTitle'),
+      desc: t('svcSparkDesc'),
+      sla: t('svcSparkSla'),
       icon: Zap,
       iconColor: Colors.neonCyan,
-      badge: 'BESCOM GRID',
+      badge: t('svcSparkBadge'),
       badgeColor: 'rgba(6, 182, 212, 0.16)',
       badgeTextColor: Colors.neonCyan,
     },
     {
       id: 'transformer-safety',
-      title: 'Transformer & Feeder Box Safety',
-      desc: 'Protective enclosure fencing repair, oil leakage check, and earthing terminal restoration.',
-      sla: 'SLA: 2 - 3 Days',
+      title: t('svcTransformerTitle'),
+      desc: t('svcTransformerDesc'),
+      sla: t('svcTransformerSla'),
       icon: ShieldAlert,
       iconColor: Colors.emerald500,
-      badge: 'SAFETY AUDIT',
+      badge: t('svcTransformerBadge'),
       badgeColor: 'rgba(16, 185, 129, 0.16)',
       badgeTextColor: Colors.emerald500,
     },
     {
       id: 'dark-spots',
-      title: 'Dark Spot Illumination & Pole Erection',
-      desc: 'Propose new streetlight pole installations for unlit pedestrian footpaths and crime-prone stretches.',
-      sla: 'SLA: 7 - 14 Days',
+      title: t('svcDarkSpotTitle'),
+      desc: t('svcDarkSpotDesc'),
+      sla: t('svcDarkSpotSla'),
       icon: MapPin,
       iconColor: Colors.blue500,
-      badge: 'CIVIC EXPANSION',
+      badge: t('svcDarkSpotBadge'),
       badgeColor: 'rgba(59, 130, 246, 0.16)',
       badgeTextColor: Colors.blue500,
     },
@@ -161,16 +160,16 @@ export const ServicesScreen: React.FC = () => {
         }}
       >
         <Text style={{ fontSize: 15, fontWeight: '800', color: colors.text, marginBottom: 4 }}>
-          Ask Belaku AI (Quick Triage)
+          {t('servicesAiTitle')}
         </Text>
         <Text style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 10 }}>
-          Describe an electrical or streetlight issue to get instant authority, severity, and safety advice.
+          {t('servicesAiDesc')}
         </Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TextInput
             value={aiQuery}
             onChangeText={setAiQuery}
-            placeholder="e.g. sparking wire near bus stop"
+            placeholder={t('servicesAiPlaceholder')}
             placeholderTextColor={Colors.slate400}
             style={{
               flex: 1,
@@ -197,7 +196,7 @@ export const ServicesScreen: React.FC = () => {
             {aiLoading ? (
               <ActivityIndicator size="small" color="#FFF" />
             ) : (
-              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>Ask AI</Text>
+              <Text style={{ color: '#FFF', fontWeight: '800', fontSize: 13 }}>{t('servicesAiBtn')}</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -211,7 +210,7 @@ export const ServicesScreen: React.FC = () => {
             }}
           >
             <Text style={{ fontSize: 12, fontWeight: '800', color: Colors.amber500, marginBottom: 4 }}>
-              Authority: {aiReply.authority} • Severity: {aiReply.severity}
+              {t('servicesAiAuthority')}: {aiReply.authority} • {t('servicesAiSeverity')}: {aiReply.severity}
             </Text>
             <Text style={{ fontSize: 13, color: colors.text, lineHeight: 18 }}>
               {aiReply.advice}
@@ -224,13 +223,13 @@ export const ServicesScreen: React.FC = () => {
       <View style={styles.heroBanner}>
         <View style={styles.heroBadge}>
           <Flame size={13} color={Colors.neonAmber} />
-          <Text style={styles.heroBadgeText}>NAMMA BENGALURU CIVIC GRID</Text>
+          <Text style={styles.heroBadgeText}>{t('servicesHeroBadge')}</Text>
         </View>
         <Text style={[styles.heroTitle, { color: colors.text }]}>
-          Civic Services & Escalation Matrix
+          {t('servicesHeroTitle')}
         </Text>
         <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
-          Direct municipal and electrical grid assistance channels across 198 BBMP wards.
+          {t('servicesHeroSub')}
         </Text>
       </View>
 
@@ -245,20 +244,20 @@ export const ServicesScreen: React.FC = () => {
             <PhoneCall size={22} color="#FFF" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.emergencyHeadline}>BESCOM 24x7 Helpline: 1912</Text>
+            <Text style={styles.emergencyHeadline}>{t('emergencyHeadline')}</Text>
             <Text style={styles.emergencyDetail}>
-              Tap to report live wires or sparks across Bengaluru
+              {t('servicesEmergencyDetail')}
             </Text>
           </View>
         </View>
         <View style={styles.emergencyPill}>
-          <Text style={styles.emergencyPillText}>CALL 1912</Text>
+          <Text style={styles.emergencyPillText}>{t('servicesCall1912Pill')}</Text>
         </View>
       </TouchableOpacity>
 
       {/* Services List */}
       <Text style={[styles.sectionHeading, { color: colors.text }]}>
-        Available Grid Services
+        {t('servicesAvailableHeading')}
       </Text>
 
       <View
@@ -357,10 +356,10 @@ export const ServicesScreen: React.FC = () => {
       >
         <View style={{ flex: 1 }}>
           <Text style={[styles.bbmpTitle, { color: colors.text }]}>
-            BBMP Central Grievance Control Room
+            {t('servicesBbmpTitle')}
           </Text>
           <Text style={[styles.bbmpSub, { color: colors.textSecondary }]}>
-            Toll-free line: 080-22660000 / 1533
+            {t('servicesBbmpSub')}
           </Text>
         </View>
         <ExternalLink size={18} color={Colors.blue600} />

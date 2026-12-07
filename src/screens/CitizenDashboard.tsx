@@ -30,6 +30,8 @@ import { IssueCard } from '../components/IssueCard';
 import { IssueDetailModal } from '../components/IssueDetailModal';
 import { useTheme } from '../theme/ThemeContext';
 import { ThemeToggleBtn } from '../components/ThemeToggleBtn';
+import { LanguageToggleBtn } from '../components/LanguageToggleBtn';
+import { useLanguage } from '../i18n/LanguageContext';
 import { FloatingTabBar, MainTabType } from '../components/FloatingTabBar';
 import { ServicesScreen } from './ServicesScreen';
 import { AccountScreen } from './AccountScreen';
@@ -114,6 +116,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
   clerkToken,
 }) => {
   const { isDark, colors } = useTheme();
+  const { t } = useLanguage();
   const { width: windowWidth } = useWindowDimensions();
   const isWide = windowWidth >= 900;
   const { isDesktop } = useResponsive();
@@ -540,15 +543,16 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
             <View style={styles.titleRow}>
               <Text style={[styles.userName, { color: colors.text }]} numberOfLines={1}>{user.fullName}</Text>
               <View style={styles.publicBadge}>
-                <Text style={styles.publicBadgeText}>Citizen</Text>
+                <Text style={styles.publicBadgeText}>{t('citizenBadge')}</Text>
               </View>
             </View>
             <Text style={[styles.wardSub, { color: colors.textSecondary }]} numberOfLines={1}>{user.ward || 'Indiranagar Ward 112, Bengaluru'}</Text>
           </View>
         </View>
 
-        {/* Requirement 1 & 3: Theme Toggle at top right; Logout moved to Account tab */}
+        {/* Theme & Language Toggles at top right; Logout moved to Account tab */}
         <View style={styles.navRight}>
+          <LanguageToggleBtn />
           <ThemeToggleBtn />
         </View>
       </View>
@@ -594,7 +598,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                   <Search size={16} color={Colors.slate400} />
                   <TextInput
                     style={styles.searchInput}
-                    placeholder="Search your reported issues, locality, pole ID..."
+                    placeholder={t('citizenSearchPlaceholder')}
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                     placeholderTextColor={Colors.slate400}
@@ -634,9 +638,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
 
               <View style={styles.feedHeaderRow}>
                 <Text style={styles.feedHeaderTitle}>
-                  {statusFilter === 'all'
-                    ? 'MY SUBMITTED COMPLAINTS'
-                    : `MY ${statusFilter.toUpperCase()} TICKETS`}
+                  {t('citizenMyTrackedReports')}
                 </Text>
                 <Text style={styles.feedCountText}>
                   {filteredIssues.length} of {totalCount} report{totalCount === 1 ? '' : 's'}
@@ -663,13 +665,13 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
               <AlertCircle size={44} color={Colors.amber400} />
               <Text style={styles.emptyTitle}>
                 {myReports.length === 0
-                  ? 'No Reports Filed Yet'
-                  : 'No Matching Reports Found'}
+                  ? t('citizenNoReports')
+                  : t('officerNoIssues')}
               </Text>
               <Text style={styles.emptySub}>
                 {myReports.length === 0
-                  ? 'You have not submitted any complaints yet. Tap below to capture a defect photo with live GPS.'
-                  : 'Try adjusting your search query or status filter.'}
+                  ? t('citizenNoReportsSub')
+                  : t('officerNoIssuesSub')}
               </Text>
               {myReports.length === 0 && (
                 <TouchableOpacity
@@ -677,7 +679,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                   onPress={() => setActiveTab('HOME')}
                 >
                   <PlusCircle size={16} color={Colors.white} />
-                  <Text style={styles.emptyActionBtnText}>Report Defect Now</Text>
+                  <Text style={styles.emptyActionBtnText}>{t('citizenReportBtn')}</Text>
                 </TouchableOpacity>
               )}
             </View>

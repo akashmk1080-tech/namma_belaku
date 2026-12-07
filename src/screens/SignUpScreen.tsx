@@ -26,6 +26,8 @@ import { getCurrentUserLocation } from '../services/location';
 import { validatePassword } from '../utils/validation';
 import { useTheme } from '../theme/ThemeContext';
 import { ThemeToggleBtn } from '../components/ThemeToggleBtn';
+import { LanguageToggleBtn } from '../components/LanguageToggleBtn';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   Flame,
   Lock,
@@ -55,6 +57,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
 }) => {
   const { signUp, setActive, isLoaded } = useSignUp();
   const { isDark, colors } = useTheme();
+  const { t } = useLanguage();
 
   const [selectedRole, setSelectedRole] = useState<UserRole>('PUBLIC');
   const [fullName, setFullName] = useState('');
@@ -257,15 +260,18 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
   return (
     <StreetlightBackground isDark={isDark}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-        {/* Top Header with Theme Switcher */}
+        {/* Top Header with Language & Theme Switcher */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Flame size={16} color={Colors.neonAmber} />
             <Text style={{ fontSize: 10, fontWeight: '800', letterSpacing: 1, color: isDark ? '#E2E8F0' : colors.textSecondary }}>
-              NAMMA BELAKU REGISTRATION
+              {t('appRegistration')}
             </Text>
           </View>
-          <ThemeToggleBtn />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <LanguageToggleBtn />
+            <ThemeToggleBtn />
+          </View>
         </View>
 
         <KeyboardAvoidingView
@@ -286,10 +292,10 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
             <View style={styles.logoCircle}>
               <Flame size={36} color="#FFF" />
             </View>
-            <Text style={[styles.titleKannada, { color: isDark ? '#FDE68A' : colors.primary }]}>ನಮ್ಮ ಬೆಳಕು</Text>
-            <Text style={[styles.titleEnglish, { color: isDark ? '#FFFFFF' : colors.text }]}>Namma Belaku Registration</Text>
+            <Text style={[styles.titleKannada, { color: isDark ? '#FDE68A' : colors.primary }]}>{t('appNameKannada')}</Text>
+            <Text style={[styles.titleEnglish, { color: isDark ? '#FFFFFF' : colors.text }]}>{t('signUpTitle')}</Text>
             <Text style={[styles.tagline, { color: isDark ? '#E2E8F0' : colors.textSecondary }]}>
-              Citizen & Civic Authority Registration
+              {t('signUpSubtitle')}
             </Text>
           </Animated.View>
 
@@ -378,7 +384,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
             </View>
           ) : (
             <View style={styles.form}>
-              <Text style={[styles.roleHeader, { color: isDark ? '#94A3B8' : Colors.slate400 }]}>SELECT ACCOUNT ROLE</Text>
+              <Text style={[styles.roleHeader, { color: isDark ? '#94A3B8' : Colors.slate400 }]}>{t('signUpRoleLabel')}</Text>
 
               {/* Role Selection Tabs */}
               <View style={[styles.roleTabRow, { backgroundColor: isDark ? 'rgba(30, 41, 59, 0.7)' : Colors.slate100 }]}>
@@ -476,7 +482,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                       borderColor: isDark ? 'rgba(71, 85, 105, 0.6)' : Colors.slate200,
                     },
                   ]}
-                  placeholder="Full Name (e.g. Ramesh Gowda)"
+                  placeholder={t('signUpNamePlaceholder')}
                   value={fullName}
                   onChangeText={setFullName}
                   placeholderTextColor={isDark ? '#94A3B8' : Colors.slate400}
@@ -495,7 +501,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                       borderColor: isDark ? 'rgba(71, 85, 105, 0.6)' : Colors.slate200,
                     },
                   ]}
-                  placeholder="Email Address"
+                  placeholder={t('signUpEmailPlaceholder')}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
@@ -554,7 +560,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({
                       borderColor: isDark ? 'rgba(71, 85, 105, 0.6)' : Colors.slate200,
                     },
                   ]}
-                  placeholder="Ward / Division (e.g. Ward 112 - Indiranagar)"
+                  placeholder={t('signUpWardPlaceholder')}
                   value={ward}
                   onChangeText={setWard}
                   placeholderTextColor={isDark ? '#94A3B8' : Colors.slate400}

@@ -32,6 +32,8 @@ import { getCurrentUserLocation } from '../services/location';
 import { IssueDetailModal } from '../components/IssueDetailModal';
 import { useTheme } from '../theme/ThemeContext';
 import { ThemeToggleBtn } from '../components/ThemeToggleBtn';
+import { LanguageToggleBtn } from '../components/LanguageToggleBtn';
+import { useLanguage } from '../i18n/LanguageContext';
 import { FloatingTabBar, MainTabType } from '../components/FloatingTabBar';
 import { ServicesScreen } from './ServicesScreen';
 import { AccountScreen } from './AccountScreen';
@@ -90,6 +92,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
   }, []);
 
   const { isDark, colors } = useTheme();
+  const { t } = useLanguage();
   const { isDesktop } = useResponsive();
   const [activeTab, setActiveTab] = useState<MainTabType>('HOME');
 
@@ -275,6 +278,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
         </View>
 
         <View style={styles.navActions}>
+          <LanguageToggleBtn />
           <ThemeToggleBtn />
         </View>
       </View>
@@ -370,7 +374,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
                     jurisdictionFilter === 'ALL' && styles.tabFilterTextActive,
                   ]}
                 >
-                  All ({issues.length})
+                  {t('citizenFilterAll')} ({issues.length})
                 </Text>
               </TouchableOpacity>
 
@@ -422,7 +426,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
                     escalatedCount > 0 && { color: Colors.rose600, fontWeight: '800' },
                   ]}
                 >
-                  🚨 Escalated ({escalatedCount})
+                  🚨 {t('officerEscalated')} ({escalatedCount})
                 </Text>
               </TouchableOpacity>
             </ScrollView>

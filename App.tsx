@@ -13,6 +13,7 @@ import {
   updateUserSession,
 } from './src/services/sessionService';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
+import { LanguageProvider } from './src/i18n/LanguageContext';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { SignUpScreen } from './src/screens/SignUpScreen';
 import { CitizenDashboard } from './src/screens/CitizenDashboard';
@@ -435,9 +436,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-        <ThemeProvider>
-          <AppContent />
-        </ThemeProvider>
+        <LanguageProvider>
+          <ThemeProvider>
+            <AppContent />
+          </ThemeProvider>
+        </LanguageProvider>
       </ClerkProvider>
     </SafeAreaProvider>
   );

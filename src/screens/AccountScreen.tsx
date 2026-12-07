@@ -20,8 +20,10 @@ import {
   Sun,
   Flame,
   CheckCircle2,
+  Languages,
 } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Colors } from '../theme/colors';
 import { UserRole } from '../services/issuesService';
 import { CURRENT_APP_VERSION } from '../services/updateService';
@@ -43,15 +45,16 @@ interface AccountScreenProps {
 
 export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut }) => {
   const { isDark, toggleTheme, colors } = useTheme();
+  const { isKannada, toggleLanguage, t } = useLanguage();
 
   const handleConfirmSignOut = () => {
     showAlert(
-      'Sign Out of Namma Belaku',
-      'Are you sure you want to sign out? You will need to log in again to report defects or track work orders.',
+      t('accountSignOutTitle'),
+      t('accountSignOutConfirm'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Sign Out',
+          text: t('accountSignOutAction'),
           style: 'destructive',
           onPress: onSignOut,
         },
@@ -62,11 +65,11 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
   const getRoleLabel = () => {
     switch (user.role) {
       case 'BBMP':
-        return 'BBMP Municipal Officer';
+        return t('bbmpOfficer');
       case 'KEB':
-        return 'BESCOM / KEB Electrical Engineer';
+        return t('kebOfficer');
       default:
-        return 'Citizen Resident';
+        return t('citizenResident');
     }
   };
 
@@ -153,7 +156,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
 
       {/* Account Details Section */}
       <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
-        PROFILE CREDENTIALS
+        {t('accountProfileCredentials')}
       </Text>
 
       <View
@@ -172,7 +175,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
           </View>
           <View style={styles.infoTextWrap}>
             <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
-              Registered Email
+              {t('accountRegisteredEmail')}
             </Text>
             <Text style={[styles.infoValue, { color: colors.text }]}>
               {user.primaryEmailAddress?.emailAddress || 'citizen@nammabelaku.org'}
@@ -189,7 +192,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
           </View>
           <View style={styles.infoTextWrap}>
             <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
-              Assigned Ward Jurisdiction
+              {t('accountWardJurisdiction')}
             </Text>
             <Text style={[styles.infoValue, { color: colors.text }]}>
               {user.ward || 'Indiranagar Ward 112, Bengaluru'}
@@ -206,10 +209,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
           </View>
           <View style={styles.infoTextWrap}>
             <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
-              Department / Role
+              {t('accountDepartmentRole')}
             </Text>
             <Text style={[styles.infoValue, { color: colors.text }]}>
-              {user.department || (user.role === 'PUBLIC' ? 'Public Citizen Reporter' : `${user.role} Grid Division`)}
+              {user.department || (user.role === 'PUBLIC' ? t('publicCitizenReporter') : `${user.role} ${t('gridDivisionSuffix')}`)}
             </Text>
           </View>
         </View>
@@ -223,7 +226,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
           </View>
           <View style={styles.infoTextWrap}>
             <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
-              Account UID
+              {t('accountUid')}
             </Text>
             <Text style={[styles.infoValue, { color: colors.textSecondary, fontSize: 11 }]}>
               {user.id}
@@ -234,7 +237,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
 
       {/* App Preferences */}
       <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
-        APP PREFERENCES
+        {t('accountAppPreferences')}
       </Text>
 
       <View
@@ -261,10 +264,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
             </View>
             <View>
               <Text style={[styles.prefTitle, { color: colors.text }]}>
-                App Theme
+                {t('accountAppTheme')}
               </Text>
               <Text style={[styles.prefSub, { color: colors.textMuted }]}>
-                Currently {isDark ? 'Dark (Night Mode)' : 'Light (White Mode)'}
+                {isDark ? t('accountDarkMode') : t('accountLightMode')}
               </Text>
             </View>
           </View>
@@ -284,7 +287,48 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
                 { color: isDark ? Colors.neonAmber : Colors.blue600 },
               ]}
             >
-              Toggle
+              {t('toggle')}
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <View style={[styles.rowDivider, { backgroundColor: colors.divider }]} />
+
+        <TouchableOpacity
+          style={styles.preferenceRow}
+          onPress={toggleLanguage}
+          activeOpacity={0.7}
+        >
+          <View style={styles.prefLeft}>
+            <View style={styles.infoIconWrap}>
+              <Languages size={16} color={isDark ? Colors.neonAmber : Colors.blue600} />
+            </View>
+            <View>
+              <Text style={[styles.prefTitle, { color: colors.text }]}>
+                {t('accountAppLanguage')}
+              </Text>
+              <Text style={[styles.prefSub, { color: colors.textMuted }]}>
+                {isKannada ? t('accountLangKannada') : t('accountLangEnglish')}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={[
+              styles.themeToggleBadge,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(245, 158, 11, 0.16)'
+                  : '#EFF6FF',
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.themeToggleBadgeText,
+                { color: isDark ? Colors.neonAmber : Colors.blue600 },
+              ]}
+            >
+              {isKannada ? 'English' : 'ಕನ್ನಡ'}
             </Text>
           </View>
         </TouchableOpacity>
@@ -298,10 +342,10 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
           activeOpacity={0.8}
         >
           <LogOut size={18} color="#FFF" />
-          <Text style={styles.signOutBtnText}>Log Out of Namma Belaku</Text>
+          <Text style={styles.signOutBtnText}>{t('accountSignOutBtn')}</Text>
         </TouchableOpacity>
         <Text style={[styles.signOutNotice, { color: colors.textMuted }]}>
-          Session is safely stored on this device. You will stay signed in unless you log out.
+          {t('accountSignOutNotice')}
         </Text>
       </View>
 
@@ -309,7 +353,7 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
       <View style={styles.footerBrand}>
         <Flame size={14} color={Colors.neonAmber} />
         <Text style={[styles.footerText, { color: colors.textMuted }]}>
-          Namma Belaku v{CURRENT_APP_VERSION} — Bruhat Bengaluru Mahanagara Palike & BESCOM
+          {t('appName')} v{CURRENT_APP_VERSION} — {t('accountFooterSuffix')}
         </Text>
       </View>
     </ScrollView>

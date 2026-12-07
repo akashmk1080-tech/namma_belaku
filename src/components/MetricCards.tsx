@@ -5,6 +5,7 @@ import { showAlert } from '../utils/alert';
 const Alert = { alert: showAlert };
 import { Colors } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Lightbulb, Clock, CheckCircle2, PhoneCall, AlertTriangle } from 'lucide-react-native';
 
 interface MetricCardsProps {
@@ -25,14 +26,15 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
   activeFilter,
 }) => {
   const { isDark, colors } = useTheme();
+  const { t } = useLanguage();
   const handleCallEmergency = () => {
     Alert.alert(
-      'Emergency Electrical Helpline',
-      'Call BESCOM 24x7 Emergency Helpline (1912) for life-threatening electrical sparks or snapped live cables?',
+      t('emergencyDialogTitle'),
+      t('emergencyDialogBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Call 1912',
+          text: t('emergencyCallBtn'),
           style: 'destructive',
           onPress: () => Linking.openURL('tel:1912'),
         },
@@ -53,12 +55,12 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
             <PhoneCall size={18} color={Colors.white} />
           </View>
           <View style={styles.emergencyTextWrap}>
-            <Text style={styles.emergencyTitle}>BESCOM 24x7 Helpline: 1912</Text>
-            <Text style={styles.emergencySub}>Tap to report sparks or fallen wires immediately</Text>
+            <Text style={styles.emergencyTitle}>{t('emergencyHeadline')}</Text>
+            <Text style={styles.emergencySub}>{t('emergencySub')}</Text>
           </View>
         </View>
         <View style={styles.callBadge}>
-          <Text style={styles.callBadgeText}>CALL NOW</Text>
+          <Text style={styles.callBadgeText}>{t('emergencyCallNow')}</Text>
         </View>
       </TouchableOpacity>
 
@@ -75,13 +77,13 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
           activeOpacity={0.75}
         >
           <View style={styles.cardHeader}>
-            <Text style={[styles.cardLabel, isDark && { color: Colors.blue400 }]}>TOTAL</Text>
+            <Text style={[styles.cardLabel, isDark && { color: Colors.blue400 }]}>{t('metricTotal')}</Text>
             <View style={[styles.cardIconWrap, { backgroundColor: isDark ? 'rgba(59, 130, 246, 0.2)' : Colors.blue100 }]}>
               <Lightbulb size={16} color={isDark ? Colors.neonCyan : Colors.blue700} />
             </View>
           </View>
           <Text style={[styles.cardValue, { color: isDark ? Colors.white : Colors.blue800 }]}>{total}</Text>
-          <Text style={[styles.cardFooter, isDark && { color: Colors.slate400 }]}>Active In Ward</Text>
+          <Text style={[styles.cardFooter, isDark && { color: Colors.slate400 }]}>{t('metricTotalFooter')}</Text>
         </TouchableOpacity>
 
         {/* Pending Card (Amber) */}
@@ -95,13 +97,13 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
           activeOpacity={0.75}
         >
           <View style={styles.cardHeader}>
-            <Text style={[styles.cardLabel, isDark && { color: Colors.neonAmber }]}>PENDING</Text>
+            <Text style={[styles.cardLabel, isDark && { color: Colors.neonAmber }]}>{t('metricPending')}</Text>
             <View style={[styles.cardIconWrap, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.2)' : Colors.amber100 }]}>
               <Clock size={16} color={isDark ? Colors.neonAmber : Colors.amber700} />
             </View>
           </View>
           <Text style={[styles.cardValue, { color: isDark ? Colors.neonAmber : Colors.amber700 }]}>{pending}</Text>
-          <Text style={[styles.cardFooter, isDark && { color: Colors.slate400 }]}>Awaiting Line</Text>
+          <Text style={[styles.cardFooter, isDark && { color: Colors.slate400 }]}>{t('metricPendingFooter')}</Text>
         </TouchableOpacity>
 
         {/* Resolved Card (Emerald) */}
@@ -115,13 +117,13 @@ export const MetricCards: React.FC<MetricCardsProps> = ({
           activeOpacity={0.75}
         >
           <View style={styles.cardHeader}>
-            <Text style={[styles.cardLabel, isDark && { color: Colors.neonEmerald }]}>RESTORED</Text>
+            <Text style={[styles.cardLabel, isDark && { color: Colors.neonEmerald }]}>{t('metricRestored')}</Text>
             <View style={[styles.cardIconWrap, { backgroundColor: isDark ? 'rgba(16, 185, 129, 0.2)' : Colors.emerald100 }]}>
               <CheckCircle2 size={16} color={isDark ? Colors.neonEmerald : Colors.emerald700} />
             </View>
           </View>
           <Text style={[styles.cardValue, { color: isDark ? Colors.neonEmerald : Colors.emerald700 }]}>{resolved}</Text>
-          <Text style={[styles.cardFooter, isDark && { color: Colors.slate400 }]}>Repaired & Safe</Text>
+          <Text style={[styles.cardFooter, isDark && { color: Colors.slate400 }]}>{t('metricRestoredFooter')}</Text>
         </TouchableOpacity>
       </View>
     </View>

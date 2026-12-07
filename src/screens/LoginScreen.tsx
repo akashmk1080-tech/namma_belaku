@@ -18,6 +18,8 @@ import { useSignIn } from '@clerk/clerk-expo';
 import { Colors } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
 import { ThemeToggleBtn } from '../components/ThemeToggleBtn';
+import { LanguageToggleBtn } from '../components/LanguageToggleBtn';
+import { useLanguage } from '../i18n/LanguageContext';
 import { UserRole } from '../services/issuesService';
 import { supabase } from '../lib/supabaseClient';
 import { saveUserSession } from '../services/sessionService';
@@ -52,6 +54,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 }) => {
   const { signIn, setActive, isLoaded } = useSignIn();
   const { isDark, colors } = useTheme();
+  const { t } = useLanguage();
 
   const [selectedRole, setSelectedRole] = useState<UserRole>('PUBLIC');
   const [authMethod, setAuthMethod] = useState<'OTP' | 'PASSWORD'>('OTP');
@@ -329,15 +332,18 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   return (
     <StreetlightBackground isDark={isDark}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
-        {/* Top Header with Theme Switcher */}
+        {/* Top Header with Language & Theme Switcher */}
         <View style={styles.topHeaderBar}>
           <View style={styles.topHeaderLeft}>
             <Flame size={16} color={Colors.neonAmber} />
             <Text style={[styles.topHeaderText, { color: isDark ? '#E2E8F0' : colors.textSecondary }]}>
-              NAMMA BELAKU PORTAL
+              {t('appPortal')}
             </Text>
           </View>
-          <ThemeToggleBtn />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <LanguageToggleBtn />
+            <ThemeToggleBtn />
+          </View>
         </View>
 
         <KeyboardAvoidingView
@@ -360,9 +366,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <Flame size={38} color="#FFF" />
               </View>
               <Text style={[styles.titleKannada, { color: isDark ? '#FDE68A' : colors.primary }]}>ನಮ್ಮ ಬೆಳಕು</Text>
-              <Text style={[styles.titleEnglish, { color: isDark ? '#FFFFFF' : colors.text }]}>Namma Belaku</Text>
+              <Text style={[styles.titleEnglish, { color: isDark ? '#FFFFFF' : colors.text }]}>{t('appName')}</Text>
               <Text style={[styles.tagline, { color: isDark ? '#E2E8F0' : colors.textSecondary }]}>
-                Streetlight & Electrical Issue Reporter
+                {t('loginSubtitle')}
               </Text>
               <View style={[styles.govTag, { backgroundColor: isDark ? 'rgba(245, 158, 11, 0.25)' : Colors.amber100 }]}>
                 <Text style={[styles.govTagText, { color: isDark ? Colors.amber300 : Colors.amber800 }]}>
@@ -429,14 +435,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   size={16}
                   color={selectedRole === 'PUBLIC' ? Colors.amber700 : Colors.slate500}
                 />
-                <Text
-                  style={[
-                    styles.roleTabText,
-                    selectedRole === 'PUBLIC' && styles.roleTabTextActive,
-                  ]}
-                >
-                  Citizen
-                </Text>
+                  <Text
+                    style={[
+                      styles.roleTabText,
+                      selectedRole === 'PUBLIC' && styles.roleTabTextActive,
+                    ]}
+                  >
+                    {t('signUpRoleCitizen')}
+                  </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -702,7 +708,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     ) : (
                       <View style={styles.btnRow}>
                         <Text style={styles.signInBtnText}>
-                          Sign In as {selectedRole === 'PUBLIC' ? 'Citizen' : selectedRole}
+                          {t('loginSignInBtn')} ({selectedRole === 'PUBLIC' ? t('signUpRoleCitizen') : selectedRole})
                         </Text>
                         <ArrowRight size={18} color={Colors.white} />
                       </View>
@@ -713,10 +719,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               <View style={styles.switchRow}>
                 <Text style={[styles.switchPrompt, { color: isDark ? '#94A3B8' : Colors.slate500 }]}>
-                  New to Namma Belaku?{' '}
+                  {t('loginNoAccount')}{' '}
                 </Text>
                 <TouchableOpacity onPress={onSwitchToSignUp}>
-                  <Text style={[styles.switchLink, { color: Colors.amber500 }]}>Register Account</Text>
+                  <Text style={[styles.switchLink, { color: Colors.amber500 }]}>{t('loginSignUpLink')}</Text>
                 </TouchableOpacity>
               </View>
             </View>

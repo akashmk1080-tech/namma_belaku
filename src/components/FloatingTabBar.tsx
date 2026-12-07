@@ -9,6 +9,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, ListOrdered, Wrench, User } from 'lucide-react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Colors } from '../theme/colors';
 
 export type MainTabType = 'HOME' | 'TRACK' | 'SERVICES' | 'ACCOUNT';
@@ -25,13 +26,14 @@ export const FloatingTabBar: React.FC<FloatingTabBarProps> = ({
   trackBadgeCount = 0,
 }) => {
   const { isDark } = useTheme();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
 
   const tabs: { key: MainTabType; label: string; icon: any }[] = [
-    { key: 'HOME', label: 'Home', icon: Home },
-    { key: 'TRACK', label: 'Track', icon: ListOrdered },
-    { key: 'SERVICES', label: 'Services', icon: Wrench },
-    { key: 'ACCOUNT', label: 'Account', icon: User },
+    { key: 'HOME', label: t('tabHome'), icon: Home },
+    { key: 'TRACK', label: t('tabTrack'), icon: ListOrdered },
+    { key: 'SERVICES', label: t('tabServices'), icon: Wrench },
+    { key: 'ACCOUNT', label: t('tabAccount'), icon: User },
   ];
 
   // Safely padding bottom for devices with physical nav buttons or gesture bars
