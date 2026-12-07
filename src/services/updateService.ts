@@ -6,12 +6,12 @@ import { supabase } from '../lib/supabaseClient';
 
 /**
  * Dynamically resolves the real installed application version and version code from Android runtime.
- * Falls back to 1.3.0 / 4 for standalone release builds if native values are uninitialized.
+ * Falls back to 1.4.0 / 5 for standalone release builds if native values are uninitialized.
  */
-export const CURRENT_APP_VERSION: string = Application.nativeApplicationVersion || '1.3.0';
+export const CURRENT_APP_VERSION: string = Application.nativeApplicationVersion || '1.4.0';
 export const CURRENT_VERSION_CODE: number = Application.nativeBuildVersion
-  ? parseInt(Application.nativeBuildVersion, 10) || 4
-  : 4;
+  ? parseInt(Application.nativeBuildVersion, 10) || 5
+  : 5;
 
 export interface AppRelease {
   id?: string;

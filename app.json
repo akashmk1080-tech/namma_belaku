@@ -2,7 +2,7 @@
   "expo": {
     "name": "Namma Belaku",
     "slug": "namma-belaku",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -37,7 +37,7 @@
       ],
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.nammabelaku",
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "favicon": "./assets/favicon.png",

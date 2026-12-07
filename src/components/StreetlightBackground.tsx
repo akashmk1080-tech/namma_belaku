@@ -60,11 +60,6 @@ export const StreetlightBackground: React.FC<StreetlightBackgroundProps> = ({
   // - Streetlight Lamp Head: X = 740, Y = 200 (74% from left, 20% from top)
   // - Light Beam: shines downwards from the lamp head toward the center/right
   const isDesktop = screenWidth >= 768;
-  const imgHeight = Math.max(screenHeight, 720);
-  const imgWidth = isDesktop ? screenWidth : imgHeight;
-
-  // Position the pole 16dp from the left edge on mobile; full-bleed on desktop
-  const leftOffset = isDesktop ? 0 : 16 - 0.38 * imgWidth;
   // Ensure the 1:1 photo covers the full viewport on both narrow phones and wide desktop monitors
   const baseSize = Math.max(screenHeight, 720);
   const isWideViewport = screenWidth > 640;

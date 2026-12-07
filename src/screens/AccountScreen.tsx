@@ -45,7 +45,7 @@ interface AccountScreenProps {
 
 export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut }) => {
   const { isDark, toggleTheme, colors } = useTheme();
-  const { isKannada, toggleLanguage, t } = useLanguage();
+  const { isKannada, setLanguage, t } = useLanguage();
 
   const handleConfirmSignOut = () => {
     showAlert(
@@ -294,16 +294,12 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
 
         <View style={[styles.rowDivider, { backgroundColor: colors.divider }]} />
 
-        <TouchableOpacity
-          style={styles.preferenceRow}
-          onPress={toggleLanguage}
-          activeOpacity={0.7}
-        >
+        <View style={styles.preferenceRow}>
           <View style={styles.prefLeft}>
             <View style={styles.infoIconWrap}>
               <Languages size={16} color={isDark ? Colors.neonAmber : Colors.blue600} />
             </View>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={[styles.prefTitle, { color: colors.text }]}>
                 {t('accountAppLanguage')}
               </Text>
@@ -312,26 +308,84 @@ export const AccountScreen: React.FC<AccountScreenProps> = ({ user, onSignOut })
               </Text>
             </View>
           </View>
-          <View
-            style={[
-              styles.themeToggleBadge,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(245, 158, 11, 0.16)'
-                  : '#EFF6FF',
-              },
-            ]}
-          >
-            <Text
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <TouchableOpacity
+              onPress={() => setLanguage('en')}
+              activeOpacity={0.75}
               style={[
-                styles.themeToggleBadgeText,
-                { color: isDark ? Colors.neonAmber : Colors.blue600 },
+                styles.themeToggleBadge,
+                {
+                  backgroundColor: !isKannada
+                    ? isDark
+                      ? 'rgba(245, 158, 11, 0.24)'
+                      : '#DBEAFE'
+                    : isDark
+                    ? 'rgba(255, 255, 255, 0.06)'
+                    : '#F1F5F9',
+                  borderWidth: 1,
+                  borderColor: !isKannada
+                    ? isDark
+                      ? Colors.neonAmber
+                      : Colors.blue600
+                    : 'transparent',
+                },
               ]}
             >
-              {isKannada ? 'English' : 'ಕನ್ನಡ'}
-            </Text>
+              <Text
+                style={[
+                  styles.themeToggleBadgeText,
+                  {
+                    color: !isKannada
+                      ? isDark
+                        ? Colors.neonAmber
+                        : Colors.blue700
+                      : colors.textMuted,
+                  },
+                ]}
+              >
+                English
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setLanguage('kn')}
+              activeOpacity={0.75}
+              style={[
+                styles.themeToggleBadge,
+                {
+                  backgroundColor: isKannada
+                    ? isDark
+                      ? 'rgba(245, 158, 11, 0.24)'
+                      : '#DBEAFE'
+                    : isDark
+                    ? 'rgba(255, 255, 255, 0.06)'
+                    : '#F1F5F9',
+                  borderWidth: 1,
+                  borderColor: isKannada
+                    ? isDark
+                      ? Colors.neonAmber
+                      : Colors.blue600
+                    : 'transparent',
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.themeToggleBadgeText,
+                  {
+                    color: isKannada
+                      ? isDark
+                        ? Colors.neonAmber
+                        : Colors.blue700
+                      : colors.textMuted,
+                  },
+                ]}
+              >
+                ಕನ್ನಡ
+              </Text>
+            </TouchableOpacity>
           </View>
-        </TouchableOpacity>
+        </View>
       </View>
 
       {/* Requirement 3: Move Logout button securely inside the Account page */}

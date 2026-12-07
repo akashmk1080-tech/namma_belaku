@@ -1,0 +1,16 @@
+.git/
+node_modules/
+.expo/
+dist/
+web-build/
+.netlify/
+.netlify-deploy/
+/ios
+/android
+*.apk
+*.aab
+*.tsbuildinfo
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
