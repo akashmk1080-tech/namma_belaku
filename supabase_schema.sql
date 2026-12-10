@@ -45,6 +45,9 @@ CREATE TABLE public.reports (
     address TEXT NOT NULL,
     pole_number TEXT,
     image_url TEXT,
+    media_url TEXT,
+    media_type TEXT CHECK (media_type IN ('image', 'video')),
+    media_duration_seconds INTEGER,
     user_id TEXT,
     user_name TEXT,
     user_email TEXT,
@@ -58,6 +61,10 @@ CREATE TABLE public.reports (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.reports ADD COLUMN IF NOT EXISTS media_url TEXT;
+ALTER TABLE public.reports ADD COLUMN IF NOT EXISTS media_type TEXT;
+ALTER TABLE public.reports ADD COLUMN IF NOT EXISTS media_duration_seconds INTEGER;
 
 -- 4. Create App Releases Table (In-App Auto-Update System)
 CREATE TABLE public.app_releases (

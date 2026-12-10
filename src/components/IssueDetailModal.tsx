@@ -36,6 +36,7 @@ import {
   AlertTriangle,
   Compass,
   Check,
+  Camera,
 } from 'lucide-react-native';
 
 interface IssueDetailModalProps {
@@ -162,9 +163,27 @@ export const IssueDetailModal: React.FC<IssueDetailModalProps> = ({
             </View>
           ) : null}
 
-          {/* Photo */}
-          {issue.image_url ? (
-            <Image source={{ uri: issue.image_url }} style={styles.image} />
+          {/* Photo or video evidence */}
+          {issue.media_type === 'video' || issue.image_url?.match(/\.(mp4|mov|webm)(?:$|\?)/i) ? (
+            <TouchableOpacity
+              style={[styles.image, { backgroundColor: Colors.slate900, justifyContent: 'center', alignItems: 'center' }]}
+              onPress={() => {
+                const url = issue.media_url || issue.image_url;
+                if (url) Linking.openURL(url);
+              }}
+            >
+              <Camera size={38} color={Colors.white} />
+              <Text style={{ color: Colors.white, marginTop: 8, fontWeight: '800' }}>
+                Play video evidence
+              </Text>
+              {issue.media_duration_seconds ? (
+                <Text style={{ color: Colors.slate300, marginTop: 4, fontSize: 12 }}>
+                  Duration: {issue.media_duration_seconds}s
+                </Text>
+              ) : null}
+            </TouchableOpacity>
+          ) : issue.image_url || issue.media_url ? (
+            <Image source={{ uri: issue.media_url || issue.image_url }} style={styles.image} />
           ) : null}
 
           <View style={styles.metaCard}>
