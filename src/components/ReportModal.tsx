@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../theme/colors';
-import { Issue, createIssue } from '../services/issuesService';
+import { Issue, createIssue, uploadIssueMedia } from '../services/issuesService';
 import { analyzeIssueWithGemini, AIAnalysisResult } from '../services/gemini';
 import { getCurrentUserLocation } from '../services/location';
 import { AiScannerOverlay } from './AiScannerOverlay';
@@ -72,6 +72,9 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   const [longitude, setLongitude] = useState(77.6408);
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [mediaUri, setMediaUri] = useState<string | null>(null);
+  const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
+  const [mediaDurationSeconds, setMediaDurationSeconds] = useState<number | null>(null);
   const [imageValid, setImageValid] = useState<boolean | null>(null);
   const [imageRejectReason, setImageRejectReason] = useState<string | null>(null);
   const [imageDetectedSubject, setImageDetectedSubject] = useState<string | null>(null);
@@ -147,11 +150,11 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   const handlePickImage = async (fromCamera: boolean) => {
     try {
       const options: ImagePicker.ImagePickerOptions = {
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [4, 3],
+        mediaTypes: ['images', 'videos'] as any,
+        allowsEditing: false,
         quality: 0.7,
         base64: true,
+        videoMaxDuration: 30,
       };
 
       const result = fromCamera
@@ -160,13 +163,28 @@ export const ReportModal: React.FC<ReportModalProps> = ({
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
-        setImageUri(asset.uri);
-        const b64 = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : null;
-        if (b64) {
-          setImageBase64(b64);
+        if (asset.fileSize && asset.fileSize > 25 * 1024 * 1024) {
+          Alert.alert('Media Too Large', 'Please choose a photo or video smaller than 25 MB.');
+          return;
         }
-        // Immediately run Gemini verification on captured/selected image
-        runImageAudit(asset.uri, b64);
+
+        setMediaUri(asset.uri);
+        if (asset.type === 'video') {
+          setMediaType('video');
+          setMediaDurationSeconds(asset.duration ? Math.ceil(asset.duration) : null);
+          setImageUri(null);
+          setImageBase64(null);
+          setImageValid(true);
+          setImageRejectReason(null);
+          setAiNote('Video evidence attached. Keep the camera steady and show the hazard clearly.');
+        } else {
+          setMediaType('image');
+          setMediaDurationSeconds(null);
+          setImageUri(asset.uri);
+          const b64 = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : null;
+          setImageBase64(b64);
+          runImageAudit(asset.uri, b64);
+        }
       }
     } catch (err) {
       console.warn('Image picker error:', err);
@@ -259,6 +277,12 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           ? 'KEB'
           : 'BBMP';
 
+      let evidenceUrl = imageUri || undefined;
+      if (mediaUri) {
+        evidenceUrl = await uploadIssueMedia(mediaUri, mediaType || 'image', clerkToken);
+      }
+      if (!evidenceUrl) evidenceUrl = mediaUri || imageUri || undefined;
+
       const created = await createIssue(
         {
           title: title.trim(),
@@ -271,9 +295,10 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           longitude,
           address,
           pole_number: poleNumber.trim() || undefined,
-          image_url:
-            imageUri ||
-            'https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=600&auto=format&fit=crop&q=80',
+          image_url: evidenceUrl,
+          media_url: evidenceUrl,
+          media_type: mediaType || (evidenceUrl ? 'image' : undefined),
+          media_duration_seconds: mediaDurationSeconds || undefined,
           user_id: user?.id || 'citizen_guest',
           user_name: user?.fullName || 'Citizen Reporter',
           user_email: user?.primaryEmailAddress?.emailAddress || 'citizen@nammabelaku.org',
@@ -362,12 +387,21 @@ export const ReportModal: React.FC<ReportModalProps> = ({
           ) : null}
 
           {/* Photo Section */}
-          <Text style={styles.sectionLabel}>PHOTO EVIDENCE</Text>
-          {imageUri ? (
+          <Text style={styles.sectionLabel}>PHOTO / VIDEO EVIDENCE (MAX 30 SEC)</Text>
+          {mediaUri ? (
             <View style={styles.imagePreviewWrap}>
-              <Image source={{ uri: imageUri }} style={styles.imagePreview} />
+              {mediaType === 'video' ? (
+                <View style={[styles.imagePreview, { justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.slate900 }]}>
+                  <Camera size={32} color={Colors.white} />
+                  <Text style={{ color: Colors.white, marginTop: 8, fontWeight: '700' }}>
+                    Video attached{mediaDurationSeconds ? ` • ${mediaDurationSeconds}s` : ''}
+                  </Text>
+                </View>
+              ) : (
+                <Image source={{ uri: imageUri || mediaUri }} style={styles.imagePreview} />
+              )}
               <AiScannerOverlay scanning={isAnalyzing} />
-              {imageValid === true && !isAnalyzing ? (
+              {imageValid === true && !isAnalyzing && mediaType === 'image' ? (
                 <View style={styles.verifiedPill}>
                   <Check size={13} color={Colors.white} />
                   <Text style={styles.verifiedPillText}>
@@ -380,6 +414,9 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                 onPress={() => {
                   setImageUri(null);
                   setImageBase64(null);
+                  setMediaUri(null);
+                  setMediaType(null);
+                  setMediaDurationSeconds(null);
                   setImageValid(null);
                   setImageRejectReason(null);
                 }}
@@ -396,7 +433,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                   disabled={isAnalyzing}
                 >
                   <Camera size={20} color={Colors.blue600} />
-                  <Text style={styles.photoBtnText}>Capture Camera</Text>
+                  <Text style={styles.photoBtnText}>Camera: Photo / Video</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.photoBtn}
@@ -404,7 +441,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                   disabled={isAnalyzing}
                 >
                   <ImageIcon size={20} color={Colors.blue600} />
-                  <Text style={styles.photoBtnText}>Pick Gallery</Text>
+                  <Text style={styles.photoBtnText}>Gallery: Photo / Video</Text>
                 </TouchableOpacity>
               </View>
 

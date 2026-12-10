@@ -20,7 +20,7 @@ import { useResponsive } from '../utils/responsive';
 const Alert = { alert: showAlert };
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors } from '../theme/colors';
-import { Issue, fetchIssues, createIssue, updateIssueStatus, UserRole } from '../services/issuesService';
+import { Issue, fetchIssues, createIssue, updateIssueStatus, uploadIssueMedia, UserRole } from '../services/issuesService';
 import { supabase } from '../lib/supabaseClient';
 import { analyzeIssueWithGemini } from '../services/gemini';
 import { getCurrentUserLocation } from '../services/location';
@@ -147,6 +147,9 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
   const [reportAccuracy, setReportAccuracy] = useState<number | null>(null);
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [mediaUri, setMediaUri] = useState<string | null>(null);
+  const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
+  const [mediaDurationSeconds, setMediaDurationSeconds] = useState<number | null>(null);
   const [imageValid, setImageValid] = useState<boolean | null>(null);
   const [imageRejectReason, setImageRejectReason] = useState<string | null>(null);
   const [imageDetectedSubject, setImageDetectedSubject] = useState<string | null>(null);
@@ -227,15 +230,15 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
     }
   };
 
-  // Photo Capture
+  // Photo or video capture
   const handlePickPhoto = async (fromCamera: boolean) => {
     try {
       const options: ImagePicker.ImagePickerOptions = {
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [4, 3],
-        quality: 0.5, // 0.5 ensures great visual clarity while keeping base64 size compact for fast database sync
+        mediaTypes: ['images', 'videos'] as any,
+        allowsEditing: false,
+        quality: 0.7,
         base64: true,
+        videoMaxDuration: 30,
       };
 
       const result = fromCamera
@@ -244,13 +247,28 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
-        setImageUri(asset.uri);
-        const b64 = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : null;
-        if (b64) {
-          setImageBase64(b64);
+        if (asset.fileSize && asset.fileSize > 25 * 1024 * 1024) {
+          Alert.alert('Media Too Large', 'Please choose a photo or video smaller than 25 MB.');
+          return;
         }
-        // Auto-run strict Gemini verification!
-        runImageVerification(asset.uri, b64);
+
+        setMediaUri(asset.uri);
+        if (asset.type === 'video') {
+          setMediaType('video');
+          setMediaDurationSeconds(asset.duration ? Math.ceil(asset.duration) : null);
+          setImageUri(null);
+          setImageBase64(null);
+          setImageValid(true);
+          setImageRejectReason(null);
+          setAiNote('Video evidence attached. Keep the camera steady and ensure the hazard is clearly visible.');
+        } else {
+          setMediaType('image');
+          setMediaDurationSeconds(null);
+          setImageUri(asset.uri);
+          const b64 = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : null;
+          setImageBase64(b64);
+          runImageVerification(asset.uri, b64);
+        }
       }
     } catch (err) {
       Alert.alert('Camera Error', 'Could not access camera or gallery.');
@@ -360,7 +378,10 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
       // 1. Process photo evidence for permanent database storage
       let finalPhotoUrl: string | undefined = undefined;
 
-      if (imageBase64) {
+      if (mediaType === 'video' && mediaUri) {
+        finalPhotoUrl = await uploadIssueMedia(mediaUri, 'video', clerkToken);
+        if (!finalPhotoUrl) finalPhotoUrl = mediaUri;
+      } else if (imageBase64) {
         // Attempt upload to Supabase Storage bucket 'report-photos' if configured
         try {
           const fileName = `defect_${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
@@ -407,6 +428,9 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
           address: reportAddress,
           pole_number: reportPole.trim() || undefined,
           image_url: finalPhotoUrl,
+          media_url: finalPhotoUrl,
+          media_type: mediaType || (finalPhotoUrl ? 'image' : undefined),
+          media_duration_seconds: mediaDurationSeconds || undefined,
           user_id: user.id,
           user_name: user.fullName,
           user_email: user.primaryEmailAddress?.emailAddress || 'citizen@nammabelaku.org',
@@ -738,12 +762,21 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
           ) : null}
 
           {/* Photo Capture / Evidence */}
-          <Text style={[styles.formSectionLabel, { color: colors.textSecondary }]}>1. PHOTO EVIDENCE (CAMERA / GALLERY)</Text>
-          {imageUri ? (
+          <Text style={[styles.formSectionLabel, { color: colors.textSecondary }]}>1. PHOTO / VIDEO EVIDENCE (MAX 30 SEC)</Text>
+          {mediaUri ? (
             <View style={[styles.imagePreviewWrap, { borderColor: colors.border }]}>
-              <Image source={{ uri: imageUri }} style={styles.imagePreview} />
+              {mediaType === 'video' ? (
+                <View style={[styles.imagePreview, { justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.slate900 }]}>
+                  <Camera size={32} color={Colors.white} />
+                  <Text style={{ color: Colors.white, marginTop: 8, fontWeight: '700' }}>
+                    Video attached{mediaDurationSeconds ? ` • ${mediaDurationSeconds}s` : ''}
+                  </Text>
+                </View>
+              ) : (
+                <Image source={{ uri: imageUri || mediaUri }} style={styles.imagePreview} />
+              )}
               <AiScannerOverlay scanning={isAnalyzing} />
-              {imageValid === true && !isAnalyzing ? (
+              {imageValid === true && !isAnalyzing && mediaType === 'image' ? (
                 <View style={styles.verifiedBadge}>
                   <Check size={14} color={Colors.white} />
                   <Text style={styles.verifiedBadgeText}>
@@ -756,6 +789,9 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                 onPress={() => {
                   setImageUri(null);
                   setImageBase64(null);
+                  setMediaUri(null);
+                  setMediaType(null);
+                  setMediaDurationSeconds(null);
                   setImageValid(null);
                   setImageRejectReason(null);
                 }}
@@ -772,7 +808,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                   disabled={isAnalyzing}
                 >
                   <Camera size={22} color={colors.primary} />
-                  <Text style={[styles.photoBtnText, { color: colors.text }]}>Launch Camera</Text>
+                  <Text style={[styles.photoBtnText, { color: colors.text }]}>Camera: Photo / Video</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -781,7 +817,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
                   disabled={isAnalyzing}
                 >
                   <ImageIcon size={22} color={colors.accent} />
-                  <Text style={[styles.photoBtnText, { color: colors.text }]}>Choose Gallery</Text>
+                  <Text style={[styles.photoBtnText, { color: colors.text }]}>Gallery: Photo / Video</Text>
                 </TouchableOpacity>
               </View>
 

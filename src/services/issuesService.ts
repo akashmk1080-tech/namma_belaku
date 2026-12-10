@@ -23,6 +23,9 @@ export interface Issue {
   address: string;
   pole_number?: string;
   image_url?: string;
+  media_url?: string;
+  media_type?: 'image' | 'video';
+  media_duration_seconds?: number;
   user_id?: string;
   user_name?: string;
   user_email?: string;
@@ -96,6 +99,9 @@ CREATE TABLE public.reports (
     address TEXT NOT NULL,
     pole_number TEXT,
     image_url TEXT,
+    media_url TEXT,
+    media_type TEXT CHECK (media_type IN ('image', 'video')),
+    media_duration_seconds INTEGER,
     user_id TEXT,
     user_name TEXT,
     user_email TEXT,
@@ -202,6 +208,9 @@ export async function fetchIssues(clerkToken?: string | null): Promise<Issue[]> 
         address: row.address || '',
         pole_number: row.pole_number || undefined,
         image_url: row.image_url || undefined,
+        media_url: row.media_url || row.image_url || undefined,
+        media_type: row.media_type || (row.image_url ? 'image' : undefined),
+        media_duration_seconds: row.media_duration_seconds || undefined,
         user_id: row.user_id || undefined,
         user_name: row.user_name || undefined,
         user_email: row.user_email || undefined,
@@ -224,6 +233,39 @@ export async function fetchIssues(clerkToken?: string | null): Promise<Issue[]> 
     console.warn('Supabase offline, using local store:', err);
     return localIssuesStore;
   }
+}
+
+export async function uploadIssueMedia(
+  uri: string,
+  mediaType: 'image' | 'video',
+  clerkToken?: string | null
+): Promise<string | undefined> {
+  try {
+    const response = await fetch(uri);
+    const buffer = await response.arrayBuffer();
+    const extension = mediaType === 'video' ? 'mp4' : 'jpg';
+    const fileName = `defect_${Date.now()}_${Math.floor(Math.random() * 1000)}.${extension}`;
+    const client = clerkToken ? createClerkSupabaseClient(clerkToken) : supabase;
+
+    const { data, error } = await client.storage
+      .from('report-photos')
+      .upload(fileName, buffer, {
+        contentType: mediaType === 'video' ? 'video/mp4' : 'image/jpeg',
+        upsert: true,
+      });
+
+    if (!error && data) {
+      const { data: publicData } = client.storage
+        .from('report-photos')
+        .getPublicUrl(fileName);
+      return publicData?.publicUrl;
+    }
+
+    console.warn('Issue media upload notice:', error?.message);
+  } catch (err) {
+    console.warn('Issue media upload fallback:', err);
+  }
+  return undefined;
 }
 
 export async function createIssue(
@@ -254,6 +296,9 @@ export async function createIssue(
         address: newIssue.address,
         pole_number: newIssue.pole_number,
         image_url: newIssue.image_url,
+        media_url: newIssue.media_url,
+        media_type: newIssue.media_type,
+        media_duration_seconds: newIssue.media_duration_seconds,
         user_id: newIssue.user_id,
         user_name: newIssue.user_name,
         user_email: newIssue.user_email,
