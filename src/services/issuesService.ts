@@ -224,8 +224,11 @@ export async function fetchIssues(clerkToken?: string | null): Promise<Issue[]> 
         created_at: row.created_at || new Date().toISOString(),
         updated_at: row.updated_at || undefined,
       }));
-      localIssuesStore = remoteIssues;
-      return remoteIssues;
+      // Preserve any locally-created issues not yet synced to Supabase
+      const unsyncedLocal = localIssuesStore.filter((i) => i.id.startsWith('belaku-'));
+      const merged = [...unsyncedLocal, ...remoteIssues];
+      localIssuesStore = merged;
+      return merged;
     }
 
     return [];
@@ -283,29 +286,44 @@ export async function createIssue(
 
   try {
     const client = clerkToken ? createClerkSupabaseClient(clerkToken) : supabase;
-    const { data, error } = await client.from('reports').insert([
-      {
-        title: newIssue.title,
-        category: newIssue.category,
-        description: newIssue.description,
-        severity: newIssue.severity,
-        status: newIssue.status,
-        jurisdiction: newIssue.jurisdiction,
-        latitude: newIssue.latitude,
-        longitude: newIssue.longitude,
-        address: newIssue.address,
-        pole_number: newIssue.pole_number,
-        image_url: newIssue.image_url,
-        media_url: newIssue.media_url,
-        media_type: newIssue.media_type,
-        media_duration_seconds: newIssue.media_duration_seconds,
-        user_id: newIssue.user_id,
-        user_name: newIssue.user_name,
-        user_email: newIssue.user_email,
-        assigned_officer: newIssue.assigned_officer,
-        ai_analysis: newIssue.ai_analysis,
-      },
-    ]).select();
+    const corePayload = {
+      title: newIssue.title,
+      category: newIssue.category,
+      description: newIssue.description,
+      severity: newIssue.severity,
+      status: newIssue.status,
+      jurisdiction: newIssue.jurisdiction,
+      latitude: newIssue.latitude,
+      longitude: newIssue.longitude,
+      address: newIssue.address,
+      pole_number: newIssue.pole_number,
+      image_url: newIssue.image_url,
+      user_id: newIssue.user_id,
+      user_name: newIssue.user_name,
+      user_email: newIssue.user_email,
+      assigned_officer: newIssue.assigned_officer,
+      ai_analysis: newIssue.ai_analysis,
+    };
+
+    let { data, error } = await client
+      .from('reports')
+      .insert([
+        {
+          ...corePayload,
+          media_url: newIssue.media_url,
+          media_type: newIssue.media_type,
+          media_duration_seconds: newIssue.media_duration_seconds,
+        },
+      ])
+      .select();
+
+    // Retry with core columns if the Supabase schema doesn't have media_* columns yet
+    if (error) {
+      console.warn('Supabase createIssue notice (retrying core columns):', error.message);
+      const retry = await client.from('reports').insert([corePayload]).select();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       console.warn('Supabase createIssue notice:', error.message);

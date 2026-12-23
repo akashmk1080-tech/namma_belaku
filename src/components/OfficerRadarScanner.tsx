@@ -146,18 +146,19 @@ export const OfficerRadarScanner: React.FC<OfficerRadarScannerProps> = ({
     outputRange: [0.75, 0.35, 0],
   });
 
-  // Calculate radar screen positions for all detected issues within maxRadiusKm
+  // Calculate radar screen positions for all detected issues within maxRadiusKm (0 = All)
   const blips = useMemo(() => {
-    return issues
-      .map((issue) => {
-        const distKm = computeHaversineDistance(
-          officerLat,
-          officerLon,
-          issue.latitude,
-          issue.longitude
-        );
+    const distances = issues.map((issue) =>
+      computeHaversineDistance(officerLat, officerLon, issue.latitude, issue.longitude)
+    );
+    const effectiveMaxKm =
+      maxRadiusKm > 0 ? maxRadiusKm : Math.max(50, ...distances, 1);
 
-        if (distKm > maxRadiusKm * 1.05) return null; // Outside scan radius
+    return issues
+      .map((issue, idx) => {
+        const distKm = distances[idx];
+
+        if (maxRadiusKm > 0 && distKm > maxRadiusKm * 1.05) return null; // Outside scan radius
 
         // Bearing calculation: 0 = North, pi/2 = East, pi = South, 3pi/2 = West
         const dLon = ((issue.longitude - officerLon) * Math.PI) / 180;
@@ -171,8 +172,8 @@ export const OfficerRadarScanner: React.FC<OfficerRadarScannerProps> = ({
 
         const bearing = Math.atan2(y, x);
 
-        // Normalize distance: 0 at center, RADAR_RADIUS at maxRadiusKm
-        const normDist = (Math.min(distKm, maxRadiusKm) / maxRadiusKm) * RADAR_RADIUS;
+        // Normalize distance: 0 at center, RADAR_RADIUS at effectiveMaxKm
+        const normDist = (Math.min(distKm, effectiveMaxKm) / effectiveMaxKm) * RADAR_RADIUS;
 
         // Position on radar screen
         const blipX = RADAR_CENTER + normDist * Math.sin(bearing);
@@ -236,7 +237,7 @@ export const OfficerRadarScanner: React.FC<OfficerRadarScannerProps> = ({
               </View>
             </View>
             <Text style={[styles.hudSubtitle, { color: isDark ? '#94A3B8' : '#64748B' }]}>
-              {blips.length} hazards scanned within {maxRadiusKm} km range
+              {blips.length} hazards scanned {maxRadiusKm > 0 ? `within ${maxRadiusKm} km range` : 'across all areas'}
             </Text>
           </View>
         </View>
@@ -407,7 +408,7 @@ export const OfficerRadarScanner: React.FC<OfficerRadarScannerProps> = ({
                 fontSize={8}
                 fontWeight="600"
               >
-                {Math.round((maxRadiusKm * 2) / 3)}km
+                {maxRadiusKm > 0 ? `${Math.round((maxRadiusKm * 2) / 3)}km` : 'City'}
               </SvgText>
               <SvgText
                 x={RADAR_CENTER + 6}
@@ -416,7 +417,7 @@ export const OfficerRadarScanner: React.FC<OfficerRadarScannerProps> = ({
                 fontSize={8}
                 fontWeight="600"
               >
-                {Math.round(maxRadiusKm / 3)}km
+                {maxRadiusKm > 0 ? `${Math.round(maxRadiusKm / 3)}km` : 'Ward'}
               </SvgText>
             </Svg>
 
@@ -642,7 +643,7 @@ export const OfficerRadarScanner: React.FC<OfficerRadarScannerProps> = ({
                         { color: active ? '#FFFFFF' : isDark ? '#CBD5E1' : '#475569' },
                       ]}
                     >
-                      {km} km
+                      {km === 0 ? 'All' : `${km} km`}
                     </Text>
                   </TouchableOpacity>
                 );

@@ -28,6 +28,7 @@ import {
   getIssueAgeDays,
   getEscalationAuthority,
 } from '../services/issuesService';
+import { supabase } from '../lib/supabaseClient';
 import { getCurrentUserLocation } from '../services/location';
 import { IssueDetailModal } from '../components/IssueDetailModal';
 import { useTheme } from '../theme/ThemeContext';
@@ -69,7 +70,7 @@ interface OfficerDashboardProps {
   clerkToken?: string | null;
 }
 
-const RADIUS_OPTIONS = [2, 5, 10, 25, 50];
+const RADIUS_OPTIONS = [2, 5, 10, 25, 50, 0];
 
 export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
   user,
@@ -99,7 +100,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
   const [issues, setIssues] = useState<Issue[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [maxRadiusKm, setMaxRadiusKm] = useState<number>(10);
+  const [maxRadiusKm, setMaxRadiusKm] = useState<number>(0);
   const [jurisdictionFilter, setJurisdictionFilter] = useState<
     'ALL' | 'MY_JURISDICTION' | 'UNASSIGNED' | 'ESCALATED'
   >('ALL');
@@ -121,6 +122,21 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
 
   useEffect(() => {
     loadData();
+
+    const channel = supabase
+      .channel('officer_reports_realtime')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reports' },
+        () => {
+          loadData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      channel.unsubscribe();
+    };
   }, [loadData]);
 
   const onRefresh = () => {
@@ -220,7 +236,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
       issue.longitude
     );
 
-    if (dist > maxRadiusKm) return false;
+    if (maxRadiusKm > 0 && dist > maxRadiusKm) return false;
 
     if (jurisdictionFilter === 'ESCALATED') {
       return isIssueEscalated(issue);
@@ -433,7 +449,7 @@ export const OfficerDashboard: React.FC<OfficerDashboardProps> = ({
 
             <View style={styles.feedInfoRow}>
               <Text style={styles.feedCountText}>
-                {filteredIssues.length} incident{filteredIssues.length === 1 ? '' : 's'} in {maxRadiusKm}km patrol zone
+                {filteredIssues.length} incident{filteredIssues.length === 1 ? '' : 's'} {maxRadiusKm > 0 ? `in ${maxRadiusKm}km patrol zone` : 'across all areas'}
               </Text>
             </View>
           </View>

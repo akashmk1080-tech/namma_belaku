@@ -39,7 +39,7 @@ export async function askCivicAssistant(question: string): Promise<CivicAssistan
     const prompt = `You are Namma Belaku AI, a Bengaluru civic electrical & streetlight triage assistant.
 User issue: "${q}"
 Respond ONLY with valid JSON: {"authority":"BBMP"|"BESCOM / KEB"|"BBMP / BESCOM","severity":"Low"|"Medium"|"High"|"Critical","advice":"concise 1-2 sentence safety & reporting guidance"}.`;
-    const res = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+    const res = await ai.models.generateContent({ model: 'gemini-3.5-flash-lite', contents: prompt });
     const text = (res.text || '').replace(/```json|```/g, '').trim();
     const parsed = JSON.parse(text);
     if (parsed?.authority && parsed?.severity && parsed?.advice) {
@@ -264,6 +264,18 @@ export async function analyzeIssueWithGemini(
     GEMINI_API_KEY.includes('your_');
 
   if (isKeyPlaceholder) {
+    if (imageBase64) {
+      return {
+        isValidCivicIssue: false,
+        detectedObject: 'Unverified Image',
+        rejectionReason: 'Gemini AI Vision is not configured. Cannot verify that this photo shows a streetlight or electrical hazard.',
+        category: 'Invalid / Non-Service',
+        severity: 'Low',
+        title: 'AI Verification Unavailable',
+        description: 'Photo could not be verified as civic electrical infrastructure.',
+        hazardNote: 'Please configure Gemini API key to verify streetlight photos.',
+      };
+    }
     return getFallbackAnalysis(userNotes);
   }
 
@@ -317,21 +329,25 @@ Return STRICTLY a JSON object (no markdown backticks, no explanatory text):
     }
     contents.push(prompt);
 
-    // Primary: gemini-3.5-flash-lite, fallback: gemini-3.8-flash
+    // Primary: gemini-3.5-flash-lite, fallbacks: gemini-3.8-flash, gemini-4-hydrogen
     let rawText = '';
-    try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.5-flash-lite',
-        contents,
-      });
-      rawText = response.text || '';
-    } catch (modelErr) {
-      console.warn('gemini-3.5-flash-lite call failed, trying gemini-3.8-flash fallback:', modelErr);
-      const fallbackResponse = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents,
-      });
-      rawText = fallbackResponse.text || '';
+    const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+    let lastModelErr: unknown = null;
+    for (const modelId of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelId,
+          contents,
+        });
+        rawText = response.text || '';
+        if (rawText) break;
+      } catch (modelErr) {
+        lastModelErr = modelErr;
+        console.warn(`${modelId} call failed, trying next fallback:`, modelErr);
+      }
+    }
+    if (!rawText && lastModelErr) {
+      throw lastModelErr;
     }
 
     const clean = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -349,7 +365,21 @@ Return STRICTLY a JSON object (no markdown backticks, no explanatory text):
       hazardNote: parsed.hazardNote || (isValid ? 'Keep safe distance from damaged electrical fixtures.' : 'Please capture a clear photo of street utility infrastructure.'),
     };
   } catch (error) {
-    console.warn('Gemini API call failed, falling back to smart heuristics:', error);
+    console.warn('Gemini API call failed:', error);
+    // Never blindly accept an unverified photo as a valid streetlight issue
+    if (imageBase64) {
+      return {
+        isValidCivicIssue: false,
+        detectedObject: 'Unverified Image',
+        rejectionReason:
+          'Could not verify this photo with Gemini AI Vision. Please check your internet connection and capture a clear photo of an outdoor streetlight, utility pole, wire, or transformer.',
+        category: 'Invalid / Non-Service',
+        severity: 'Low',
+        title: 'Photo Verification Failed',
+        description: 'Image could not be verified as civic electrical or streetlight infrastructure.',
+        hazardNote: 'Only verified streetlight, power cable, and transformer photos are accepted.',
+      };
+    }
     return getFallbackAnalysis(userNotes);
   }
 }

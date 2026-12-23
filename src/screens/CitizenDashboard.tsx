@@ -186,9 +186,35 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
     setImageValid(null);
     setImageRejectReason(null);
     try {
+      let resolvedBase64 = currentB64;
+      if (!resolvedBase64 && currentUri) {
+        try {
+          const resp = await fetch(currentUri);
+          const blob = await resp.blob();
+          resolvedBase64 = await new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        } catch {
+          resolvedBase64 = null;
+        }
+      }
+
+      if (!resolvedBase64) {
+        setImageValid(false);
+        const reason = 'Could not read image data for AI streetlight verification. Please try capturing the photo again.';
+        setImageRejectReason(reason);
+        setImageUri(null);
+        setImageBase64(null);
+        Alert.alert('❌ Photo Verification Failed', reason);
+        return;
+      }
+
       const result = await analyzeIssueWithGemini(
         reportDesc || reportTitle,
-        currentB64 || undefined
+        resolvedBase64
       );
 
       if (!result.isValidCivicIssue) {
@@ -225,6 +251,14 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
       }
     } catch (err) {
       console.warn('AI verification error:', err);
+      setImageValid(false);
+      setImageRejectReason('AI verification failed. Please capture a clear streetlight or electrical hazard photo.');
+      setImageUri(null);
+      setImageBase64(null);
+      Alert.alert(
+        '❌ Photo Verification Failed',
+        'Could not verify this photo as a streetlight or electrical hazard. Please try again.'
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -352,10 +386,10 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({
       return;
     }
 
-    if (imageUri && imageValid === false) {
+    if (imageUri && imageValid !== true) {
       Alert.alert(
         'Invalid Photo Evidence',
-        'Gemini AI rejected this photo as non-civic. Please take a clear photo of the streetlight, pole, or electrical hazard before submitting.'
+        'Only Gemini-verified photos of streetlights, poles, or electrical hazards can be submitted.'
       );
       return;
     }
